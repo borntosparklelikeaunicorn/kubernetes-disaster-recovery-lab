@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: postgres-backup-helper
+  namespace: demo-app
+  annotations:
+    backup.velero.io/backup-volumes: localdata
+
+spec:
+  restartPolicy: Always
+
+  containers:
+    - name: backup-helper
+      image: postgres:17
+
+      command:
+        - /bin/sh
+        - -c
+        - sleep 36000
+
+      volumeMounts:
+        - name: olddata
+          mountPath: /backup-data
+          readOnly: true
+
+        - name: localdata
+          mountPath: /backup-local
+
+  volumes:
+    - name: olddata
+      persistentVolumeClaim:
+        claimName: postgres-data
+        readOnly: true
+
+    - name: localdata
+      persistentVolumeClaim:
+        claimName: postgres-local-data
